@@ -1360,7 +1360,7 @@ function nextGameChance(s, adj) {
   const youA = s.a.team.user, you = youA ? s.a : s.b, opp = youA ? s.b : s.a;
   const aHome = HOME_PATTERN[s.games.length] === 0;
   const youHome = youA ? aHome : !aHome;
-  const edge = youA ? seedEdge(s) : -seedEdge(s);
+  const edge = youA ? seedEdge(s) : 0;
   return winProb({ rating: you.team.rating + adj + edge }, opp.team, youHome ? HOME_EDGE : -HOME_EDGE);
 }
 function repeatsFor(series, planKey) {
@@ -1580,7 +1580,8 @@ function newSeries(a, b, need = 4) { return { a, b, need, games: [], wa: 0, wb: 
 const seriesLoser = s => (s.winner === s.a ? s.b : s.a);
 const HOME_PATTERN = [0, 0, 1, 1, 0, 1, 0]; // 0 = higher seed (a) at home
 
-// Postseason seed edge, in series you play: the better seed gets this much rating per seed of difference, every game.
+// Postseason seed edge: when YOUR team is the better seed, it gets this much rating per seed of difference, every game.
+// Computer teams never get it, against you or each other.
 let SEED_EDGE = 0.6;   // default; each difficulty sets its own (seedEdge in DIFFS)
 function seedEdgePer() { return (typeof S !== 'undefined' && S && S.diffKey && DIFFS[S.diffKey].seedEdge != null) ? DIFFS[S.diffKey].seedEdge : SEED_EDGE; }
 function seedEdge(s) { return seedEdgePer() * Math.max(0, (s.b.seed || 0) - (s.a.seed || 0)); }
@@ -1588,7 +1589,7 @@ function playSeriesGame(s, adjA = 0, adjB = 0) {
   if (s.done) return null;
   const n = s.games.length;
   const aHome = HOME_PATTERN[n] === 0;
-  if (s.a.team.user || s.b.team.user) adjA += seedEdge(s);   // only in your series; series always list the better seed as a
+  if (s.a.team.user) adjA += seedEdge(s);   // only your team ever gets it, when you are the better seed (series list the better seed as a)
   const A = adjA ? { ...s.a.team, rating: s.a.team.rating + adjA } : s.a.team;
   const B = adjB ? { ...s.b.team, rating: s.b.team.rating + adjB } : s.b.team;
   const g = aHome ? simGame(A, B) : simGame(B, A);
@@ -2049,7 +2050,7 @@ function plansView(s, youTeam) {
   const base = nextGameChance(s, 0);
   const aHome = HOME_PATTERN[s.games.length] === 0, youHome = youA ? aHome : !aHome;
   const dots = x => { const n = Math.round(x * 4); return '●'.repeat(n) + '○'.repeat(4 - n); };
-  return `<div class="odds"><span>Win chance before your plan</span><b>${Math.round(base * 100)}%</b><span class="muted">${youHome ? 'Home game' : 'Road game'} · ratings ${f1((youA ? s.a : s.b).team.rating)} vs ${f1(opp.team.rating)}${seedEdge(s) ? ` · seed edge ${youA ? '+' : '−'}${f1(seedEdge(s))} for ${youA ? 'you' : 'them'}` : ''}</span></div>
+  return `<div class="odds"><span>Win chance before your plan</span><b>${Math.round(base * 100)}%</b><span class="muted">${youHome ? 'Home game' : 'Road game'} · ratings ${f1((youA ? s.a : s.b).team.rating)} vs ${f1(opp.team.rating)}${youA && seedEdge(s) ? ` · seed edge +${f1(seedEdge(s))} for you` : ''}</span></div>
   <div class="plans">${PLANS.map(pl => {
     const r = repeatsFor(s, pl.k);
     const c = nextGameChance(s, planEffect(pl, v, ex, r));
