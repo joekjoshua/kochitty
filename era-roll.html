@@ -1120,8 +1120,8 @@ function seasonOf(yr) { const end = +yr < 50 ? 2000 + +yr : 1900 + +yr; return `
 /* ======================= ENGINE ======================= */
 const DIFFS = {
   rookie: { label: 'Rookie', rerolls: 3, cap: null, bench: 87, boost: 0, scout: 'full' },
-  pro:    { label: 'Pro', rerolls: 3, cap: 485, bench: 87, boost: 1, scout: 'labels' },
-  hof:    { label: 'Hall of Fame', rerolls: 2, cap: 475, bench: 87, boost: 1.5, scout: 'labels' },
+  pro:    { label: 'Pro', rerolls: 3, cap: 475, bench: 84, boost: 2.5, scout: 'labels' },
+  hof:    { label: 'Hall of Fame', rerolls: 2, cap: 470, bench: 82, boost: 3, scout: 'labels' },
 };
 const DIFF_KEYS = ['rookie', 'pro', 'hof'];
 /* A five holds one player at each position; picks can come in any order. */
@@ -1277,8 +1277,8 @@ function chemistry(starters) {
   const names = f => starters.filter(f).map(p => p.name.split(' ').slice(-1)[0]).join(', ');
 
   const sc = starters.filter(isScorer).length;
-  add('Go-to scoring', sc === 0 ? 'No 24+ PPG scorer' : sc <= 2 ? `${sc} scorer${sc > 1 ? 's' : ''}: ${names(isScorer)}` : `${sc} scorers share one ball`,
-      sc === 0 ? -1.5 : sc <= 2 ? 0 : -2 * (sc - 2), sc >= 1 && sc <= 2);
+  // Only having no go-to scorer costs rating; stacking scorers is allowed.
+  add('Go-to scoring', sc === 0 ? 'No 24+ PPG scorer' : `${sc} scorer${sc > 1 ? 's' : ''}: ${names(isScorer)}`, sc === 0 ? -1.5 : 0, sc >= 1);
   const pm = starters.filter(isPlaymaker).length;
   add('Playmaking', pm ? names(isPlaymaker) : 'Nobody averages 6+ assists', pm ? 0 : -1.5, pm > 0);
   const sh = starters.filter(isShooter).length;
@@ -1780,7 +1780,6 @@ function needsRow(players) {
     let label = NEED_SHORT[r.label] || r.label;
     if (r.label === 'Spacing') label = `Shooters ${sh}/2`;
     if (r.label === 'Rebounding') label = `Boards ${Math.round(reb)}/28`;
-    if (r.label === 'Go-to scoring' && r.status === 'bad') label = 'Too many scorers';
     return `<span class="need ${r.status}"><i></i>${esc(label)}</span>`;
   }).join('')}</div>`;
 }
@@ -2140,7 +2139,6 @@ function sheetPlayer(i) {
   const before = chemistry(cur).rows, after = chemistry(cur.concat([p])).rows;
   const fills = after.filter(r => r.status === 'ok' && (before.find(b => b.label === r.label) || {}).status !== 'ok').map(r => NEED_SHORT[r.label] || r.label);
   const warns = [];
-  if (isScorer(p) && cur.filter(isScorer).length >= 2) warns.push('Third 24+ PPG scorer: costs rating once your five is set');
   const guards = cur.concat([p]).filter(x => x.pos === 'PG' || x.pos === 'SG').length;
   const bigs = cur.concat([p]).filter(x => x.pos === 'PF' || x.pos === 'C').length;
   if (guards >= 4) warns.push('Fourth guard: costs size');
