@@ -1119,9 +1119,9 @@ function seasonOf(yr) { const end = +yr < 50 ? 2000 + +yr : 1900 + +yr; return `
 
 /* ======================= ENGINE ======================= */
 const DIFFS = {
-  rookie: { label: 'Rookie', rerolls: 3, cap: null, bench: 87, boost: 0, scout: 'full' },
-  pro:    { label: 'Pro', rerolls: 3, cap: 475, bench: 84, boost: 3, scout: 'labels' },
-  hof:    { label: 'Hall of Fame', rerolls: 2, cap: 470, bench: 82, boost: 3.5, scout: 'labels' },
+  rookie: { label: 'Rookie', rerolls: 3, cap: null, bench: 87, boost: 3, seedEdge: 0.3, scout: 'full' },
+  pro:    { label: 'Pro', rerolls: 3, cap: 475, bench: 84, boost: 3, seedEdge: 0.26, scout: 'labels' },
+  hof:    { label: 'Hall of Fame', rerolls: 2, cap: 470, bench: 82, boost: 3.5, seedEdge: 0.28, scout: 'labels' },
 };
 const DIFF_KEYS = ['rookie', 'pro', 'hof'];
 /* A five holds one player at each position; picks can come in any order. */
@@ -1580,7 +1580,7 @@ function newSeries(a, b, need = 4) { return { a, b, need, games: [], wa: 0, wb: 
 const seriesLoser = s => (s.winner === s.a ? s.b : s.a);
 const HOME_PATTERN = [0, 0, 1, 1, 0, 1, 0]; // 0 = higher seed (a) at home
 
-// Postseason seed edge: when YOUR team is the better seed, it gets this much rating per seed of difference, every game.
+// Postseason seed edge: when YOUR team is the better seed, it gets seedEdge (per difficulty) rating per seed of difference, every game.
 // Computer teams never get it, against you or each other.
 let SEED_EDGE = 0.6;   // default; each difficulty sets its own (seedEdge in DIFFS)
 function seedEdgePer() { return (typeof S !== 'undefined' && S && S.diffKey && DIFFS[S.diffKey].seedEdge != null) ? DIFFS[S.diffKey].seedEdge : SEED_EDGE; }
